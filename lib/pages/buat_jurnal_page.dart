@@ -5,15 +5,18 @@ import 'package:mydj/data/jurnal.dart';
 import 'package:provider/provider.dart';
 
 class BuatJurnalPage extends StatefulWidget {
-  final String title = 'Buat Jurnal';
-  const BuatJurnalPage({super.key});
+  // Kalau null -> mode tambah jurnal baru.
+  // Kalau ada isinya -> mode edit jurnal yang sudah ada.
+  final Jurnal? jurnal;
+  const BuatJurnalPage({super.key, this.jurnal});
+
+  String get title => jurnal == null ? 'Buat Jurnal' : 'Edit Jurnal';
 
   @override
   State<BuatJurnalPage> createState() => _BuatJurnalPageState();
 }
 
 class _BuatJurnalPageState extends State<BuatJurnalPage> {
-  
   String kelas = '';
   String mapel = '';
   int jamKe = 0;
@@ -22,14 +25,56 @@ class _BuatJurnalPageState extends State<BuatJurnalPage> {
   String kegiatanPembelajaran = '';
   String dimensiProfilPelajarPancasila = '';
 
-  Widget _textArea(String label, String hint, void Function(String text)
-  onChanged) {
+  final TextEditingController _kelasController = TextEditingController();
+  final TextEditingController _mapelController = TextEditingController();
+  final TextEditingController _tujuanController = TextEditingController();
+  final TextEditingController _materiController = TextEditingController();
+  final TextEditingController _kegiatanController = TextEditingController();
+  final TextEditingController _dimensiController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Pre-fill: kalau sedang mengedit, isi semua field dengan data jurnal.
+    final Jurnal? jurnal = widget.jurnal;
+    if (jurnal != null) {
+      kelas = jurnal.kelas;
+      mapel = jurnal.mapel;
+      jamKe = jurnal.jam;
+      tujuanPembelajaran = jurnal.tujuanPembelajaran;
+      materiTopikPembelajaran = jurnal.materiTopikPembelajaran;
+      kegiatanPembelajaran = jurnal.kegiatanPembelajaran;
+      dimensiProfilPelajarPancasila = jurnal.dimensiProfilPelajarPancasila;
+
+      _kelasController.text = jurnal.kelas;
+      _mapelController.text = jurnal.mapel;
+      _tujuanController.text = jurnal.tujuanPembelajaran;
+      _materiController.text = jurnal.materiTopikPembelajaran;
+      _kegiatanController.text = jurnal.kegiatanPembelajaran;
+      _dimensiController.text = jurnal.dimensiProfilPelajarPancasila;
+    }
+  }
+
+  @override
+  void dispose() {
+    _kelasController.dispose();
+    _mapelController.dispose();
+    _tujuanController.dispose();
+    _materiController.dispose();
+    _kegiatanController.dispose();
+    _dimensiController.dispose();
+    super.dispose();
+  }
+
+  Widget _textArea(String label, String hint, TextEditingController controller,
+  void Function(String text) onChanged) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label),
         SizedBox(height: 10),
         TextField(
+          controller: controller,
           decoration: InputDecoration(
             border: OutlineInputBorder(),
             labelText: hint
@@ -61,6 +106,7 @@ class _BuatJurnalPageState extends State<BuatJurnalPage> {
             Text('Kelas'),
             SizedBox(height: 10),
             TextField(
+              controller: _kelasController,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: 'Masukkan Kelas',
@@ -74,6 +120,7 @@ class _BuatJurnalPageState extends State<BuatJurnalPage> {
             Text('Nama Mapel'),
             SizedBox(height: 10),
             TextField(
+              controller: _mapelController,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: 'Masukkan Nama Mapel',
@@ -86,6 +133,7 @@ class _BuatJurnalPageState extends State<BuatJurnalPage> {
             Text('Jam Ke-'),
             SizedBox(height: 10),
             DropdownButtonFormField<int>(
+              initialValue: jamKe == 0 ? null : jamKe,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
                 labelText: 'Pilih Jam',
@@ -105,16 +153,16 @@ class _BuatJurnalPageState extends State<BuatJurnalPage> {
               })},
               ),
             SizedBox(height: 10),
-            _textArea('Tujuan Pembelajaran', 'Masukkan Tujuan Pembelajaran', (text)
+            _textArea('Tujuan Pembelajaran', 'Masukkan Tujuan Pembelajaran', _tujuanController, (text)
             {tujuanPembelajaran = text;}),
             SizedBox(height: 10),
-            _textArea('Materi/Topik Pembelajaran', 'Masukkan Materi/Topik Pembelajaran', (text)
+            _textArea('Materi/Topik Pembelajaran', 'Masukkan Materi/Topik Pembelajaran', _materiController, (text)
             {materiTopikPembelajaran = text;}),
             SizedBox(height: 10),
-            _textArea('Kegiatan Pembelajaran', 'Masukkan Kegiatan Pembelajaran', (text)
+            _textArea('Kegiatan Pembelajaran', 'Masukkan Kegiatan Pembelajaran', _kegiatanController, (text)
             {kegiatanPembelajaran = text;}),
             SizedBox(height: 10),
-            _textArea('Dimensi Profil Pelajar Pancasila', 'Tuliskan Dimensi Profil Pelajar Pancasila', (text)
+            _textArea('Dimensi Profil Pelajar Pancasila', 'Tuliskan Dimensi Profil Pelajar Pancasila', _dimensiController, (text)
             {dimensiProfilPelajarPancasila = text;}),
 
             SizedBox(height: 10),
@@ -134,29 +182,51 @@ class _BuatJurnalPageState extends State<BuatJurnalPage> {
           ],
           ),
         ),
-      ),
+      ), 
     ); 
   }
   Future<void> _saveJurnal(BuildContext context) async
   {
-    Jurnal jurnal = Jurnal(
-      kelas: kelas,
-      mapel: mapel,
-      jam: jamKe,
-      tujuanPembelajaran: tujuanPembelajaran,
-      materiTopikPembelajaran: materiTopikPembelajaran,
-      kegiatanPembelajaran: kegiatanPembelajaran,
-      dimensiProfilPelajarPancasila: dimensiProfilPelajarPancasila,
-    );
     DataProvider provider = context.read<DataProvider>();
-    // Simpan ke SQLite lewat Provider
-    await provider.tambahJurnal(jurnal);
+
+    if (widget.jurnal == null)
+    {
+      // Tambah jurnal baru.
+      Jurnal jurnal = Jurnal(
+        kelas: kelas,
+        mapel: mapel,
+        jam: jamKe,
+        tujuanPembelajaran: tujuanPembelajaran,
+        materiTopikPembelajaran: materiTopikPembelajaran,
+        kegiatanPembelajaran: kegiatanPembelajaran,
+        dimensiProfilPelajarPancasila: dimensiProfilPelajarPancasila,
+      );
+      await provider.tambahJurnal(jurnal);
+    }
+    else
+    {
+      // Update jurnal yang sudah ada.
+      widget.jurnal!.kelas = kelas;
+      widget.jurnal!.mapel = mapel;
+      widget.jurnal!.jam = jamKe;
+      widget.jurnal!.tujuanPembelajaran = tujuanPembelajaran;
+      widget.jurnal!.materiTopikPembelajaran = materiTopikPembelajaran;
+      widget.jurnal!.kegiatanPembelajaran = kegiatanPembelajaran;
+      widget.jurnal!.dimensiProfilPelajarPancasila = dimensiProfilPelajarPancasila;
+      await provider.ubahJurnal(widget.jurnal!);
+    }
+
     // BuildContext dipakai setelah operasi async, jadi harus dicek dulu
     if (context.mounted)
     {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Jurnal berhasil disimpan')),
       );
+      // Kalau sedang edit, kembali ke halaman detail.
+      if (widget.jurnal != null)
+      {
+        Navigator.pop(context);
+      }
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mydj/data/data_provider.dart';
 import 'package:mydj/data/jurnal.dart';
+import 'package:mydj/pages/detail_jurnal_page.dart';
 import 'package:provider/provider.dart';
 
 class LihatJurnalPage extends StatefulWidget {
@@ -50,7 +51,14 @@ class _LihatJurnalPageState extends State<LihatJurnalPage> {
                       context.read<DataProvider>().hapusJurnal(daftarJurnal[index].id!);
                     },
                   ),
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => DetailJurnalPage(jurnal: daftarJurnal[index]),
+                      ),
+                    );
+                  },
                 ), separatorBuilder: (context,index) => const Divider(),
                 itemCount: daftarJurnal.length,
               ), 

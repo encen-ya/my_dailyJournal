@@ -35,6 +35,14 @@ class DataProvider extends ChangeNotifier {
     await muatJurnal();
   }
 
+  // UPDATE: perbarui jurnal yang sudah ada, lalu muat ulang daftarnya
+  Future<void> ubahJurnal(Jurnal jurnal) async
+  {
+    final db = await DatabaseHelper.instance.database;
+    await db.update('jurnal', jurnal.toMap(), where: 'id = ?', whereArgs: [jurnal.id]);
+    await muatJurnal();
+  }
+
   // Cek sudah login atau belum
   Future<bool> isLoggedIn() async
   {
